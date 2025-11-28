@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Histórico do Sensor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      background: #0f172a;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 10px;
+    }
+
+    .box {
+      background: #1e293b;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    button {
+      background: #22c55e;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border-bottom: 1px solid #374151;
+      padding: 6px;
+      text-align: center; /* ✅ centralizado em todas as colunas */
+    }
+  </style>
+</head>
+<body>
+
+  <div class="box">
+    <h2>📡 Histórico de Movimentos</h2>
+    <button onclick="carregar()">Atualizar</button>
+    <div id="status">Status: carregando...</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Data e Hora</th>
+          <th>Origem</th>
+        </tr>
+      </thead>
+      <tbody id="tabela"></tbody>
+    </table>
+  </div>
+
+  <script>
+    // Rota relativa (funciona no PC e no celular)
+    const url = "http://:8100/api/movements";
+
+    function formatar(dataISO) {
+      const d = new Date(dataISO);
+      return d.toLocaleString("pt-BR");
+    }
+
+    async function carregar() {
+      const status = document.getElementById("status");
+      const tabela = document.getElementById("tabela");
+
+      try {
+        const resposta = await fetch(url);
+        const dados = await resposta.json();
+
+        tabela.innerHTML = "";
+
+        if (dados.length === 0) {
+          status.innerText = "Nenhum movimento encontrado";
+          return;
+        }
+
+        dados.forEach(item => {
+          const linha = `
+            <tr>
+              <td>${item.id}</td>
+              <td>${formatar(item.timestamp)}</td>
+              <td>${item.source}</td>
+            </tr>
+          `;
+          tabela.innerHTML += linha;
+        });
+
+        status.innerText = "Online ✅";
+
+      } catch (erro) {
+        console.error(erro);
+        status.innerText = "Erro ao conectar no servidor ❌";
+      }
+    }
+
+    // Carrega automaticamente
+    carregar();
+    setInterval(carregar, 1000);
+  </script>
+
+</body>
+</html>
